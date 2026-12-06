@@ -44,12 +44,17 @@ class Parser {
 
   /** @returns {"A_INSTRUCTION"|"C_INSTRUCTION"|"L_INSTRUCTION"} */
   instructionType() {
-    throw new Error("Parser.instructionType não implementado");
+    if (this.current.startsWith("@")) return A_INSTRUCTION;
+    if (this.current.startsWith("(")) return L_INSTRUCTION;
+    return C_INSTRUCTION;
   }
 
   /** Para @xxx ou (xxx), retorna "xxx". */
   symbol() {
-    throw new Error("Parser.symbol não implementado");
+    if (this.instructionType() === A_INSTRUCTION) {
+      return this.current.slice(1);
+    }
+    return this.current.slice(1, -1); // remove "(" e ")"
   }
 
   /** Parte dest da C-instruction, ex.: "MD" ou "" se ausente. */
