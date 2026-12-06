@@ -8,12 +8,17 @@ const path = require("path");
 const { Parser, A_INSTRUCTION, C_INSTRUCTION } = require("../parser/Parser");
 const Code = require("../code/Code");
 
+const MAX_A_VALUE = 32767; // maior valor que cabe em 15 bits
+
 /**
  * Codifica uma A-instruction: "0" + valor em 15 bits.
  * @param {number} value 0 a 32767
  * @returns {string} 16 bits
  */
 function encodeA(value) {
+  if (!Number.isInteger(value) || value < 0 || value > MAX_A_VALUE) {
+    throw new Error(`Valor fora do intervalo de 15 bits: ${value}`);
+  }
   return "0" + value.toString(2).padStart(15, "0");
 }
 
@@ -40,7 +45,11 @@ function translate(inputPath) {
     const type = parser.instructionType();
 
     if (type === A_INSTRUCTION) {
-      output.push(encodeA(Number(parser.symbol())));
+      const s = parser.symbol();
+      if (!/^\d+$/.test(s)) {
+        throw new Error(`Símbolo "${s}" não suportado na Etapa 1 (só números)`);
+      }
+      output.push(encodeA(Number(s)));
     } else if (type === C_INSTRUCTION) {
       output.push(encodeC(parser));
     }
@@ -70,8 +79,13 @@ function main(args) {
     console.error("Uso: ./assembler caminho/Prog.asm");
     process.exit(1);
   }
-  const out = assemble(args[0]);
-  console.log(`Gerado: ${out}`);
+  try {
+    const out = assemble(args[0]);
+    console.log(`Gerado: ${out}`);
+  } catch (err) {
+    console.error(`Erro: ${err.message}`);
+    process.exit(1);
+  }
 }
 
 module.exports = { main, assemble, translate, encodeA };
