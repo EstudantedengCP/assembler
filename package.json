@@ -1,0 +1,17 @@
+{
+  "name": "assembler",
+  "version": "1.0.0",
+  "description": "Montador (assembler) Hack: traduz .asm em código de máquina .hack (Nand2Tetris, projeto 06)",
+  "main": "src/main/main.js",
+  "bin": {
+    "assembler": "./assembler"
+  },
+  "scripts": {
+    "start": "node ./assembler",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,3 @@
+#!/usr/bin/env node
+// Ponto de entrada: ./assembler caminho/Prog.asm  ->  gera caminho/Prog.hack
+require("./src/main/main.js").main(process.argv.slice(2));
