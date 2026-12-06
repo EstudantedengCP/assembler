@@ -3,24 +3,56 @@
 // Etapa 2: duas passagens (rótulos -> código, variáveis a partir de 16).
 // Responsável: Augusto
 
+const fs = require("fs");
 const path = require("path");
-// const fs = require("fs");
-// const { Parser, A_INSTRUCTION, C_INSTRUCTION, L_INSTRUCTION } = require("../parser/Parser");
-// const Code = require("../code/Code");
-// const { SymbolTable } = require("../symbol_table/SymbolTable");
+const { Parser, A_INSTRUCTION, C_INSTRUCTION } = require("../parser/Parser");
 
 /**
+ * Codifica uma A-instruction: "0" + valor em 15 bits.
+ * @param {number} value 0 a 32767
+ * @returns {string} 16 bits
+ */
+function encodeA(value) {
+  return "0" + value.toString(2).padStart(15, "0");
+}
+
+/**
+ * Etapa 1: traduz um programa sem símbolos (toda A-instruction é um número).
  * @param {string} inputPath caminho do .asm
- * @returns {string} caminho do .hack gerado (mesma pasta, mesmo nome)
+ * @returns {string[]} linhas binárias do .hack
+ */
+function translate(inputPath) {
+  const parser = new Parser(inputPath);
+  const output = [];
+
+  while (parser.hasMoreInstructions()) {
+    parser.advance();
+    const type = parser.instructionType();
+
+    if (type === A_INSTRUCTION) {
+      output.push(encodeA(Number(parser.symbol())));
+    } else if (type === C_INSTRUCTION) {
+      // TODO: codificar C-instructions com o módulo Code
+    }
+    // L_INSTRUCTION: não gera código
+  }
+
+  return output;
+}
+
+/**
+ * Traduz o .asm e grava o .hack na mesma pasta, com o mesmo nome.
+ * @param {string} inputPath caminho do .asm
+ * @returns {string} caminho do .hack gerado
  */
 function assemble(inputPath) {
   const outputPath = path.join(
     path.dirname(inputPath),
     path.basename(inputPath, ".asm") + ".hack"
   );
-  // TODO: Etapa 1 — percorrer o Parser e escrever uma linha de 16 bits por instrução
-  // TODO: Etapa 2 — primeira passagem (rótulos) + segunda passagem (código)
-  throw new Error("assemble não implementado");
+  const lines = translate(inputPath);
+  fs.writeFileSync(outputPath, lines.map((l) => l + "\n").join(""));
+  return outputPath;
 }
 
 function main(args) {
@@ -32,4 +64,4 @@ function main(args) {
   console.log(`Gerado: ${out}`);
 }
 
-module.exports = { main, assemble };
+module.exports = { main, assemble, translate, encodeA };
