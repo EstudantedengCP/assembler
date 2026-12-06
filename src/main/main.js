@@ -6,6 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const { Parser, A_INSTRUCTION, C_INSTRUCTION } = require("../parser/Parser");
+const Code = require("../code/Code");
 
 /**
  * Codifica uma A-instruction: "0" + valor em 15 bits.
@@ -14,6 +15,15 @@ const { Parser, A_INSTRUCTION, C_INSTRUCTION } = require("../parser/Parser");
  */
 function encodeA(value) {
   return "0" + value.toString(2).padStart(15, "0");
+}
+
+/**
+ * Codifica uma C-instruction: "111" + comp(7) + dest(3) + jump(3).
+ * @param {Parser} parser posicionado numa C-instruction
+ * @returns {string} 16 bits
+ */
+function encodeC(parser) {
+  return "111" + Code.comp(parser.comp()) + Code.dest(parser.dest()) + Code.jump(parser.jump());
 }
 
 /**
@@ -32,7 +42,7 @@ function translate(inputPath) {
     if (type === A_INSTRUCTION) {
       output.push(encodeA(Number(parser.symbol())));
     } else if (type === C_INSTRUCTION) {
-      // TODO: codificar C-instructions com o módulo Code
+      output.push(encodeC(parser));
     }
     // L_INSTRUCTION: não gera código
   }
