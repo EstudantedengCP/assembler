@@ -2,27 +2,44 @@
 // uma instrução por vez, já decomposta.
 // Responsável: Augusto
 
+const fs = require("fs");
+
 const A_INSTRUCTION = "A_INSTRUCTION"; // @xxx
 const C_INSTRUCTION = "C_INSTRUCTION"; // dest=comp;jump
 const L_INSTRUCTION = "L_INSTRUCTION"; // (XXX)
 
+/**
+ * Limpa uma linha do .asm: remove o comentário (// até o fim da linha)
+ * e todos os espaços em branco, inclusive tabs e o \r do Windows.
+ * @param {string} line
+ * @returns {string} instrução limpa, ou "" se a linha não tem instrução
+ */
+function cleanLine(line) {
+  const semComentario = line.split("//")[0];
+  return semComentario.replace(/\s+/g, "");
+}
+
 class Parser {
   /** @param {string} filename caminho do arquivo .asm */
   constructor(filename) {
-    // TODO: ler o arquivo, descartar comentários (//), espaços e linhas vazias
-    this.lines = [];
+    const source = fs.readFileSync(filename, "utf8");
+    this.lines = source
+      .split(/\r?\n/)
+      .map(cleanLine)
+      .filter((line) => line.length > 0);
     this.index = -1;
     this.current = null;
   }
 
   /** @returns {boolean} ainda há instruções a ler? */
   hasMoreInstructions() {
-    throw new Error("Parser.hasMoreInstructions não implementado");
+    return this.index + 1 < this.lines.length;
   }
 
   /** Avança para a próxima instrução (só chamar se hasMoreInstructions()). */
   advance() {
-    throw new Error("Parser.advance não implementado");
+    this.index += 1;
+    this.current = this.lines[this.index];
   }
 
   /** @returns {"A_INSTRUCTION"|"C_INSTRUCTION"|"L_INSTRUCTION"} */
@@ -51,4 +68,4 @@ class Parser {
   }
 }
 
-module.exports = { Parser, A_INSTRUCTION, C_INSTRUCTION, L_INSTRUCTION };
+module.exports = { Parser, cleanLine, A_INSTRUCTION, C_INSTRUCTION, L_INSTRUCTION };
