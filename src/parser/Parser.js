@@ -59,17 +59,21 @@ class Parser {
 
   /** Parte dest da C-instruction, ex.: "MD" ou "" se ausente. */
   dest() {
-    throw new Error("Parser.dest não implementado");
+    const eq = this.current.indexOf("=");
+    return eq === -1 ? "" : this.current.slice(0, eq);
   }
 
   /** Parte comp da C-instruction, ex.: "M+1". */
   comp() {
-    throw new Error("Parser.comp não implementado");
+    const eq = this.current.indexOf("=");
+    const semDest = eq === -1 ? this.current : this.current.slice(eq + 1);
+    return semDest.split(";")[0];
   }
 
   /** Parte jump da C-instruction, ex.: "JGT" ou "" se ausente. */
   jump() {
-    throw new Error("Parser.jump não implementado");
+    const semi = this.current.indexOf(";");
+    return semi === -1 ? "" : this.current.slice(semi + 1);
   }
 }
 
