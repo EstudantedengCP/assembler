@@ -6,8 +6,8 @@ Montador que traduz programas em Assembly Hack (`.asm`) para código de máquina
 
 | Nome | Matrícula |
 |---|---|
-| José Augusto Santos Lopes | _preencher_ |
-| Lucas _sobrenome_ | _preencher_ |
+| José Augusto Santos Lopes | 20260060115 |
+| Lucas Lucas Emanoel Amaral Gomes | 20250071250 |
 
 ## 🛠 Linguagem
 
