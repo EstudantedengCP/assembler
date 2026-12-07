@@ -20,7 +20,13 @@ class SymbolTable {
   }
 
   addEntry(symbol, address) {
-    throw new Error("SymbolTable.addEntry não implementado");
+    if (this.table.has(symbol)) {
+      throw new Error(`Símbolo já definido: ${symbol}`);
+    }
+    if (!Number.isInteger(address) || address < 0 || address > 32767) {
+      throw new Error(`Endereço inválido para ${symbol}: ${address}`);
+    }
+    this.table.set(symbol, address);
   }
 
   contains(symbol) {
