@@ -53,16 +53,23 @@ const COMP = {
   "D|M": "1010101",
 };
 
+function lookup(table, field, mnemonic) {
+  if (!Object.hasOwn(table, mnemonic)) {
+    throw new Error(`${field} inválido: ${mnemonic}`);
+  }
+  return table[mnemonic];
+}
+
 function dest(mnemonic) {
-  return DEST[mnemonic];
+  return lookup(DEST, "dest", mnemonic);
 }
 
 function comp(mnemonic) {
-  return COMP[mnemonic];
+  return lookup(COMP, "comp", mnemonic);
 }
 
 function jump(mnemonic) {
-  return JUMP[mnemonic];
+  return lookup(JUMP, "jump", mnemonic);
 }
 
 module.exports = { dest, comp, jump };
