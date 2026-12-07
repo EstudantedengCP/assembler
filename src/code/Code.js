@@ -7,6 +7,8 @@ const DEST = {
   AM: "101",
   AD: "110",
   AMD: "111",
+  DM: "011",
+  ADM: "111",
 };
 
 const JUMP = {
