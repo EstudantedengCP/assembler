@@ -10,6 +10,7 @@ const Code = require("../code/Code");
 const { SymbolTable } = require("../symbol_table/SymbolTable");
 
 const MAX_A_VALUE = 32767; // maior valor que cabe em 15 bits
+const FIRST_VARIABLE_ADDRESS = 16; // variáveis são alocadas a partir de RAM[16]
 
 /**
  * Codifica uma A-instruction: "0" + valor em 15 bits.
@@ -55,7 +56,7 @@ function firstPass(inputPath, table) {
 /**
  * Segunda passagem: gera o código. Para cada @xxx:
  * número -> usa o número; símbolo conhecido (pré-definido ou rótulo) ->
- * usa o endereço da tabela.
+ * usa o endereço da tabela; senão é variável nova -> próximo endereço livre.
  * @param {string} inputPath caminho do .asm
  * @param {SymbolTable} table tabela já com os rótulos
  * @returns {string[]} linhas binárias do .hack
@@ -63,6 +64,7 @@ function firstPass(inputPath, table) {
 function secondPass(inputPath, table) {
   const parser = new Parser(inputPath);
   const output = [];
+  let nextVariable = FIRST_VARIABLE_ADDRESS;
 
   while (parser.hasMoreInstructions()) {
     parser.advance();
@@ -75,8 +77,8 @@ function secondPass(inputPath, table) {
         value = Number(s);
       } else {
         if (!table.contains(s)) {
-          // TODO: alocar variáveis a partir de RAM[16]
-          throw new Error(`Símbolo desconhecido: ${s}`);
+          table.addEntry(s, nextVariable);
+          nextVariable += 1;
         }
         value = table.getAddress(s);
       }
