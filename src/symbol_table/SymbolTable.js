@@ -1,30 +1,37 @@
-// SymbolTable: associa símbolos (rótulos, variáveis, pré-definidos)
-// a endereços.
-// Responsável: Lucas
-//
-// Pré-definidos: R0–R15 = 0–15; SP=0, LCL=1, ARG=2, THIS=3, THAT=4;
-// SCREEN=16384; KBD=24576.
+const PREDEFINED = {
+  SP: 0,
+  LCL: 1,
+  ARG: 2,
+  THIS: 3,
+  THAT: 4,
+  SCREEN: 16384,
+  KBD: 24576,
+};
 
 class SymbolTable {
-  /** Cria a tabela já com os símbolos pré-definidos. */
   constructor() {
-    // TODO: preencher com os pré-definidos
     this.table = new Map();
+    for (let i = 0; i <= 15; i++) {
+      this.table.set(`R${i}`, i);
+    }
+    for (const [symbol, address] of Object.entries(PREDEFINED)) {
+      this.table.set(symbol, address);
+    }
   }
 
-  /** @param {string} symbol @param {number} address */
   addEntry(symbol, address) {
     throw new Error("SymbolTable.addEntry não implementado");
   }
 
-  /** @param {string} symbol @returns {boolean} */
   contains(symbol) {
-    throw new Error("SymbolTable.contains não implementado");
+    return this.table.has(symbol);
   }
 
-  /** @param {string} symbol @returns {number} */
   getAddress(symbol) {
-    throw new Error("SymbolTable.getAddress não implementado");
+    if (!this.table.has(symbol)) {
+      throw new Error(`Símbolo não encontrado: ${symbol}`);
+    }
+    return this.table.get(symbol);
   }
 }
 
