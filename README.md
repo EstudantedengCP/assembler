@@ -7,11 +7,11 @@ Montador que traduz programas em Assembly Hack (`.asm`) para código de máquina
 | Nome | Matrícula |
 |---|---|
 | José Augusto Santos Lopes | 20260060115 |
-| Lucas Lucas Emanoel Amaral Gomes | 20250071250 |
+| Lucas Emanoel Amaral Gomes | 20250071250 |
 
 ## 🛠 Linguagem
 
-- **JavaScript (Node.js)**, versão _preencher (`node --version`)_
+- **JavaScript (Node.js)**, versão v26.13.1 (`node --version`)_
 - Sem dependências externas: só módulos nativos do Node (`fs`, `path`, `node:test`).
 - Justificativa: mesma linguagem do VMTranslator, o que permitiu reaproveitar o ambiente e as convenções do projeto anterior.
 
