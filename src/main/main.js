@@ -5,8 +5,9 @@
 
 const fs = require("fs");
 const path = require("path");
-const { Parser, A_INSTRUCTION, C_INSTRUCTION } = require("../parser/Parser");
+const { Parser, A_INSTRUCTION, C_INSTRUCTION, L_INSTRUCTION } = require("../parser/Parser");
 const Code = require("../code/Code");
+const { SymbolTable } = require("../symbol_table/SymbolTable");
 
 const MAX_A_VALUE = 32767; // maior valor que cabe em 15 bits
 
@@ -32,11 +33,34 @@ function encodeC(parser) {
 }
 
 /**
- * Etapa 1: traduz um programa sem símbolos (toda A-instruction é um número).
+ * Primeira passagem: registra cada rótulo (XXX) com o endereço da
+ * próxima instrução. Só A e C contam como instrução; nenhum código é gerado.
  * @param {string} inputPath caminho do .asm
+ * @param {SymbolTable} table tabela a ser preenchida
+ */
+function firstPass(inputPath, table) {
+  const parser = new Parser(inputPath);
+  let rom = 0;
+
+  while (parser.hasMoreInstructions()) {
+    parser.advance();
+    if (parser.instructionType() === L_INSTRUCTION) {
+      table.addEntry(parser.symbol(), rom);
+    } else {
+      rom += 1;
+    }
+  }
+}
+
+/**
+ * Segunda passagem: gera o código. Para cada @xxx:
+ * número -> usa o número; símbolo conhecido (pré-definido ou rótulo) ->
+ * usa o endereço da tabela.
+ * @param {string} inputPath caminho do .asm
+ * @param {SymbolTable} table tabela já com os rótulos
  * @returns {string[]} linhas binárias do .hack
  */
-function translate(inputPath) {
+function secondPass(inputPath, table) {
   const parser = new Parser(inputPath);
   const output = [];
 
@@ -46,10 +70,17 @@ function translate(inputPath) {
 
     if (type === A_INSTRUCTION) {
       const s = parser.symbol();
-      if (!/^\d+$/.test(s)) {
-        throw new Error(`Símbolo "${s}" não suportado na Etapa 1 (só números)`);
+      let value;
+      if (/^\d+$/.test(s)) {
+        value = Number(s);
+      } else {
+        if (!table.contains(s)) {
+          // TODO: alocar variáveis a partir de RAM[16]
+          throw new Error(`Símbolo desconhecido: ${s}`);
+        }
+        value = table.getAddress(s);
       }
-      output.push(encodeA(Number(s)));
+      output.push(encodeA(value));
     } else if (type === C_INSTRUCTION) {
       output.push(encodeC(parser));
     }
@@ -57,6 +88,17 @@ function translate(inputPath) {
   }
 
   return output;
+}
+
+/**
+ * Traduz um programa completo (com ou sem símbolos) em duas passagens.
+ * @param {string} inputPath caminho do .asm
+ * @returns {string[]} linhas binárias do .hack
+ */
+function translate(inputPath) {
+  const table = new SymbolTable();
+  firstPass(inputPath, table);
+  return secondPass(inputPath, table);
 }
 
 /**
@@ -88,4 +130,4 @@ function main(args) {
   }
 }
 
-module.exports = { main, assemble, translate, encodeA };
+module.exports = { main, assemble, translate, firstPass, secondPass, encodeA };
