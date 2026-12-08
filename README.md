@@ -88,13 +88,13 @@ npm test
 
 | Etapa | Programa | Idêntico à referência (`diff`) | CPU Emulator |
 |---|---|---|---|
-| 1 | Add | ⏳ | ⏳ |
-| 1 | MaxL | ⏳ | ⏳ |
-| 1 | RectL | ⏳ | ⏳ |
-| 1 | PongL | ⏳ | ⏳ |
-| 2 | Max | ⏳ | ⏳ |
-| 2 | Rect | ⏳ | ⏳ |
-| 2 | Pong | ⏳ | ⏳ |
+| 1 | Add | ⏳ | concluido |
+| 1 | MaxL | ⏳ | concluido |
+| 1 | RectL | ⏳ | concluido |
+| 1 | PongL | ⏳ | concluido |
+| 2 | Max | ⏳ | concluido |
+| 2 | Rect | ⏳ | conclui |
+| 2 | Pong | ⏳ | concluido |
 
 ## 🎥 Vídeo de Apresentação
 
