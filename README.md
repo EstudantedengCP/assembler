@@ -6,26 +6,41 @@ Montador que traduz programas em Assembly Hack (`.asm`) para código de máquina
 
 | Nome | Matrícula |
 |---|---|
-| José Augusto Santos Lopes | _preencher_ |
-| Lucas _sobrenome_ | _preencher_ |
+| José Augusto Santos Lopes | 20260060115 |
+| Lucas Emanoel Amaral Gomes | 20250071250 |
 
 ## 🛠 Linguagem
 
-- **JavaScript (Node.js)**, versão _preencher (`node --version`)_
+- **JavaScript (Node.js)**, versão v26.13.1 (`node --version`)_
+- Sem dependências externas: só módulos nativos do Node (`fs`, `path`, `node:test`).
 - Justificativa: mesma linguagem do VMTranslator, o que permitiu reaproveitar o ambiente e as convenções do projeto anterior.
 
 ## 📁 Estrutura
 
 ```
 assembler/
-├── assembler                  # executável: ./assembler Prog.asm
+├── assembler                        # executável: ./assembler Prog.asm
 ├── src/
-│   ├── parser/Parser.js       # leitura e decomposição das instruções
-│   ├── code/Code.js           # tabelas comp, dest e jump
-│   ├── symbol_table/SymbolTable.js
-│   └── main/main.js           # orquestração (duas passagens)
-└── test/                      # testes unitários (node --test)
+│   ├── parser/Parser.js             # lê o .asm e decompõe as instruções
+│   ├── code/Code.js                 # tabelas comp, dest e jump
+│   ├── symbol_table/SymbolTable.js  # símbolos pré-definidos, rótulos e variáveis
+│   └── main/main.js                 # orquestração em duas passagens
+└── test/                            # testes unitários e de integração (node --test)
 ```
+
+## ⚙️ Como funciona
+
+```
+Prog.asm ──► Parser ──► 1ª passagem: rótulos (XXX) → SymbolTable
+                    └─► 2ª passagem: @xxx resolvido pela SymbolTable
+                                     dest/comp/jump traduzidos pelo Code
+                                     ──► Prog.hack
+```
+
+1. **Primeira passagem:** percorre o programa contando só as instruções A e C. Cada rótulo `(XXX)` é registrado com o endereço da próxima instrução. Nenhum código é gerado.
+2. **Segunda passagem:** gera uma linha de 16 bits por instrução. Em `@xxx`, se `xxx` é número, usa o número; se já está na tabela (pré-definido ou rótulo), usa o endereço dela; senão é uma variável nova e recebe o próximo endereço livre a partir de 16.
+
+A primeira passagem é o que permite usar um rótulo antes de declará-lo (`@END ... (END)`).
 
 ## ▶️ Build e execução
 
@@ -34,15 +49,40 @@ Não há etapa de build. Requer Node.js 18 ou superior.
 ```bash
 chmod +x assembler                # só na primeira vez (Linux/macOS)
 ./assembler caminho/Prog.asm      # gera caminho/Prog.hack
-# ou, em qualquer sistema:
+# ou, em qualquer sistema (inclusive Windows):
 node assembler caminho/Prog.asm
 ```
 
-Testes unitários:
+Exemplo:
+
+```bash
+$ ./assembler projects/06/add/Add.asm
+Gerado: projects/06/add/Add.hack
+
+$ cat projects/06/add/Add.hack
+0000000000000010
+1110110000010000
+0000000000000011
+1110000010010000
+0000000000000000
+1110001100001000
+```
+
+Erros são informados sem gerar arquivo:
+
+```bash
+$ ./assembler Prog.asm
+Erro: Valor fora do intervalo de 15 bits: 40000
+```
+
+## 🧪 Testes
 
 ```bash
 npm test
 ```
+
+- `test/parser.test.js`: limpeza de comentários e espaços (inclusive CRLF), tipos de instrução e decomposição de C-instructions.
+- `test/main.test.js`: Max e Rect com símbolos geram o mesmo código das versões L, rótulos usados antes da declaração, alocação de variáveis e símbolos pré-definidos.
 
 ## ✅ Resultados dos testes
 
