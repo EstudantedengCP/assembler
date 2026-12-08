@@ -100,4 +100,6 @@ A coluna `diff` vem do `npm run verify`, que compara linha a linha cada `.hack` 
 
 ## 🎥 Vídeo de Apresentação
 
-_link do vídeo_
+[Assistir no Google Drive](https://drive.google.com/file/d/12F0C-sfSLVsSTGDQMpAoAfMxmZdISMwT/view?usp=drive_link)
+
+
