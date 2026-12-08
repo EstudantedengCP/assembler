@@ -88,13 +88,15 @@ npm test
 
 | Etapa | Programa | Idêntico à referência (`diff`) | CPU Emulator |
 |---|---|---|---|
-| 1 | Add | ⏳ | ⏳ |
-| 1 | MaxL | ⏳ | ⏳ |
-| 1 | RectL | ⏳ | ⏳ |
-| 1 | PongL | ⏳ | ⏳ |
-| 2 | Max | ⏳ | ⏳ |
-| 2 | Rect | ⏳ | ⏳ |
-| 2 | Pong | ⏳ | ⏳ |
+| 1 | Add | ✅ | ⏳ |
+| 1 | MaxL | ✅ | ⏳ |
+| 1 | RectL | ✅ | ⏳ |
+| 1 | PongL | ✅ | ⏳ |
+| 2 | Max | ✅ | ⏳ |
+| 2 | Rect | ✅ | ⏳ |
+| 2 | Pong | ✅ | ⏳ |
+
+A coluna `diff` vem do `npm run verify`, que compara linha a linha cada `.hack` gerado com o `Prog_referencia.hack` do Assembler oficial do Nand2Tetris e também confere Max × MaxL, Rect × RectL e Pong × PongL (10 de 10 comparações iguais).
 
 ## 🎥 Vídeo de Apresentação
 
