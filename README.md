@@ -11,7 +11,7 @@ Montador que traduz programas em Assembly Hack (`.asm`) para código de máquina
 
 ## 🛠 Linguagem
 
-- **JavaScript (Node.js)**, versão v26.13.1 (`node --version`)_
+- **JavaScript (Node.js)**, versão v26.13.1
 - Sem dependências externas: só módulos nativos do Node (`fs`, `path`, `node:test`).
 - Justificativa: mesma linguagem do VMTranslator, o que permitiu reaproveitar o ambiente e as convenções do projeto anterior.
 
@@ -77,25 +77,25 @@ Erro: Valor fora do intervalo de 15 bits: 40000
 
 ## 🧪 Testes
 
-```bash
-npm test
-```
-
-- `test/parser.test.js`: limpeza de comentários e espaços (inclusive CRLF), tipos de instrução e decomposição de C-instructions.
-- `test/main.test.js`: Max e Rect com símbolos geram o mesmo código das versões L, rótulos usados antes da declaração, alocação de variáveis e símbolos pré-definidos.
+- `test/code.test.js`: todas as entradas das tabelas comp, dest e jump, sinônimos DM/ADM e mnemônicos inválidos.
+- `test/symbol_table.test.js`: os 23 símbolos pré-definidos, addEntry, contains, getAddress e símbolos com ponto e cifrão.
 
 ## ✅ Resultados dos testes
 
 | Etapa | Programa | Idêntico à referência (`diff`) | CPU Emulator |
 |---|---|---|---|
-| 1 | Add | ⏳ | concluido |
-| 1 | MaxL | ⏳ | concluido |
-| 1 | RectL | ⏳ | concluido |
-| 1 | PongL | ⏳ | concluido |
-| 2 | Max | ⏳ | concluido |
-| 2 | Rect | ⏳ | conclui |
-| 2 | Pong | ⏳ | concluido |
+| 1 | Add | ✅ | ✅ |
+| 1 | MaxL | ✅ | ✅ |
+| 1 | RectL | ✅ | ✅ |
+| 1 | PongL | ✅ | ✅ |
+| 2 | Max | ✅ | ✅ |
+| 2 | Rect | ✅ | ✅ |
+| 2 | Pong | ✅ | ✅ |
+
+A coluna `diff` vem do `npm run verify`, que compara linha a linha cada `.hack` gerado com o `Prog_referencia.hack` do Assembler oficial do Nand2Tetris e também confere Max × MaxL, Rect × RectL e Pong × PongL (10 de 10 comparações iguais).
 
 ## 🎥 Vídeo de Apresentação
 
-_link do vídeo_
+[Assistir no Google Drive](https://drive.google.com/file/d/12F0C-sfSLVsSTGDQMpAoAfMxmZdISMwT/view?usp=drive_link)
+
+
